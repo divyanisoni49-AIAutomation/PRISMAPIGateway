@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration name="Unit tests" type="PythonConfigurationType" factoryName="Python">
+  <envs><env name="PYTHONUNBUFFERED" value="1"/></envs>
+  <option name="IS_MODULE_SDK" value="true"/>
+  <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$"/>
+  <option name="SCRIPT_NAME" value="$PROJECT_DIR$/test_gateway.py"/>
+  <method v="2"/>
+ </configuration>
+</component>

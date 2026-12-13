@@ -1,0 +1,107 @@
+{
+ "providers": {
+  "alpha": {
+   "base_url": "http://localhost:9001/v1",
+   "key_env": "MOCK_KEY"
+  },
+  "beta": {
+   "base_url": "http://localhost:9002/v1",
+   "key_env": "MOCK_KEY"
+  },
+  "openrouter": {
+   "base_url": "https://openrouter.ai/api/v1",
+   "key_env": "OPENROUTER_API_KEY"
+  }
+ },
+ "aliases": {
+  "fast": [
+   [
+    "alpha",
+    "alpha-small"
+   ],
+   [
+    "beta",
+    "beta-small"
+   ]
+  ],
+  "smart": [
+   [
+    "alpha",
+    "alpha-large"
+   ],
+   [
+    "beta",
+    "beta-large"
+   ]
+  ]
+ },
+ "pricing_per_million": {
+  "alpha-small": [
+   0.15,
+   0.6
+  ],
+  "alpha-large": [
+   2.5,
+   10
+  ],
+  "beta-small": [
+   0.15,
+   0.6
+  ],
+  "beta-large": [
+   2.5,
+   10
+  ]
+ },
+ "embedding_model": "openai/text-embedding-3-small",
+ "judge_model": "openai/gpt-4o-mini",
+ "timeout_s": 30,
+ "retries": 2,
+ "keys": {
+  "prism-sk-search-1a2b3c": {
+   "name": "search",
+   "models": [
+    "fast",
+    "smart",
+    "auto"
+   ],
+   "rpm": 60,
+   "budget": 5,
+   "cache": true,
+   "threshold": 0.88
+  },
+  "prism-sk-research-demo": {
+   "name": "research",
+   "models": [
+    "fast",
+    "smart",
+    "auto"
+   ],
+   "rpm": 60,
+   "budget": 10,
+   "cache": true,
+   "threshold": 0.92
+  },
+  "prism-sk-free-7g8h9i": {
+   "name": "free",
+   "models": [
+    "fast"
+   ],
+   "rpm": 10,
+   "budget": 1,
+   "cache": false,
+   "threshold": 0.9
+  },
+  "prism-sk-budget-demo-0j1k2l": {
+   "name": "budget-demo",
+   "models": [
+    "fast"
+   ],
+   "rpm": 30,
+   "budget": 1e-06,
+   "cache": false,
+   "threshold": 0.9
+  }
+ },
+ "ai_provider": "openrouter"
+}

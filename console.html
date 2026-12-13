@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prism console</title>
+<style>:root{--bg:#f5f7fb;--fg:#17213a;--line:#cdd5e6;--a:#3346c9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#131a2c;--fg:#e6eaf5;--line:#35405f;--a:#8f9dff}}
+body{background:var(--bg);color:var(--fg);font:15px system-ui;max-width:1000px;margin:auto;padding:16px}
+h1{border-bottom:6px solid;border-image:linear-gradient(90deg,#d6455d,#e8b33a,#2f9e75,#3346c9) 1}
+input,select,textarea,button{font:inherit;padding:6px;margin:3px 0}textarea{width:100%;box-sizing:border-box}
+button{background:var(--a);color:var(--bg);border:0;border-radius:4px}pre{white-space:pre-wrap}
+div.t{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}</style>
+<h1>Prism gateway</h1>
+<h2>Try a request</h2>
+<input id="key" size="32" value="prism-sk-search-1a2b3c" aria-label="Virtual key">
+<select id="model" aria-label="Model"><option>auto<option>fast<option>smart</select>
+<label><input type="checkbox" id="stream" checked> Stream</label>
+<textarea id="prompt" rows="3" aria-label="Prompt">Explain what an API gateway does.</textarea>
+<button onclick="run()">Send request</button><pre id="meta"></pre><pre id="out"></pre>
+<h2>Providers</h2><input id="admin" type="password" placeholder="Admin token, if set">
+<button onclick="down(true)">Take alpha down</button> <button onclick="down(false)">Restore alpha</button> <span id="state"></span>
+<h2>Usage by key</h2><div class="t" id="usage"></div><h2>Cache hit rate</h2><div class="t" id="cache"></div>
+<h2>Recent requests</h2><div class="t" id="logs"></div>
+<script>
+const $=id=>document.getElementById(id), auth=()=>({Authorization:'Bearer '+$('admin').value,'Content-Type':'application/json'});
+async function run(){
+ $('out').textContent='';$('meta').textContent='Sending';
+ try{const r=await fetch('/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+$('key').value,'Content-Type':'application/json'},
+  body:JSON.stringify({model:$('model').value,stream:$('stream').checked,messages:[{role:'user',content:$('prompt').value}]})});
+  $('meta').textContent=[...r.headers].filter(h=>h[0].startsWith('x-prism')).map(h=>h.join(': ')).join('\n');
+  if(!(r.headers.get('content-type')||'').includes('event-stream')){const j=await r.json();$('out').textContent=j.error?j.error.message:j.choices[0].message.content;}
+  else{const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const{done,value}=await rd.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+   for(const l of lines){if(!l.startsWith('data:')||l.includes('[DONE]'))continue;const j=JSON.parse(l.slice(5));
+    $('out').textContent+=j.error?' [stream interrupted]':j.choices?.[0]?.delta?.content||'';}}}
+ }catch(e){$('out').textContent='Request failed: '+e.message}load()}
+async function down(d){await fetch('/admin/providers',{method:'POST',headers:auth(),body:JSON.stringify({name:'alpha',down:d})});load()}
+function table(id,rows){const el=$(id);el.textContent=rows.length?'':'No data yet. Send a request above.';if(!rows.length)return;
+ const t=el.appendChild(document.createElement('table')),cols=Object.keys(rows[0]);
+ [cols,...rows.map(r=>cols.map(c=>c==='ts'?new Date(r[c]*1000).toLocaleTimeString():r[c]))].forEach(v=>{const tr=t.insertRow();v.forEach(x=>tr.insertCell().textContent=x??'')})}
+async function load(){
+ $('state').textContent='Down: '+((await(await fetch('/health')).json()).down.join()||'none');
+ for(const[id,u]of[['usage','/admin/usage'],['cache','/admin/cache/stats'],['logs','/admin/logs?limit=25']]){
+  const r=await fetch(u,{headers:auth()});if(!r.ok){$(id).textContent='Enter the admin token to view this.';continue}
+  let rows=await r.json();if(id==='cache')rows=rows.map(x=>({...x,hit_rate:Math.round(100*x.hits/(x.hits+x.misses))+'%'}));table(id,rows)}}
+load();setInterval(load,5000);
+</script>
