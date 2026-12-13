@@ -4,6 +4,7 @@ ok = n = 0
 for line in open(path):
     if not line.strip(): continue
     c = json.loads(line)
+
     prompt = c.get("prompt") or c["messages"][-1]["content"]
     want = next(c[k] for k in ("expected", "expected_tier", "tier", "label") if k in c)
     got, why = g.classify(prompt)
